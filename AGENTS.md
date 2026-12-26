@@ -24,10 +24,21 @@
 | 客服服务 | 会话维护、快捷回复 |
 | 知识库服务 | 资料、版本及访问范围 |
 
+### 代码分层（DDD 四层）
+
+每个领域模块内部按 DDD 四层组织，依赖方向为 `adapter → application → domain ← infrastructure`；**领域层不依赖任何框架与外部资源**，是最稳定、最该被单元测试覆盖的部分。各层详细说明见对应包下的 `package-info.java`。
+
+| 层 | 包 | 职责 |
+| --- | --- | --- |
+| 接口适配层 adapter | `edu.sdu.logistics.adapter` | Controller、外部回调适配、DTO/VO 转换、参数校验（JSR-303）；只调用 application，不写业务逻辑 |
+| 应用层 application | `edu.sdu.logistics.application` | 用例编排、事务边界、幂等控制、权限校验；协调领域对象完成用例，不含领域规则 |
+| 领域层 domain | `edu.sdu.logistics.domain` | 聚合根、值对象、领域服务（状态机）、领域事件、仓储接口；纯业务，不依赖 Spring/数据库 |
+| 基础设施层 infrastructure | `edu.sdu.logistics.infrastructure` | 仓储实现（持久化）、数据库配置、外部网关（ai/ocr）、消息队列/缓存接入 |
+
 ## 4. 代码与命名规范
-- 包名：`edu.sdu.logistics.<domain>...`
-- 分层：`controller` / `service` / `repository` / `domain`（实体）/ `dto`
-- 工单状态机用枚举 + 状态迁移校验，**禁止在 controller 直接改状态**
+- 包名：`edu.sdu.logistics.<layer>.<domain>...`（如 `edu.sdu.logistics.domain.ticket`）
+- 分层采用 DDD 四层：`adapter` / `application` / `domain` / `infrastructure`，职责与依赖方向见第 3 节
+- 工单状态机用枚举 + 状态迁移校验，**禁止在 controller / adapter 直接改状态**
 - 状态迁移必须校验前置状态，非法迁移返回明确 `errorCode`
 - 时间字段统一带时区，序列化为 ISO-8601
 - 重复提交需做幂等保护（requestId 去重）

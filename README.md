@@ -24,6 +24,19 @@
 | 知识库服务 | 资料、版本及访问范围 |
 | logistics-lite | 聚合启动入口，开发期单 JVM 运行 |
 
+## 代码分层（DDD 四层）
+
+每个领域模块内部按 DDD 四层组织，依赖方向 `adapter → application → domain ← infrastructure`：**领域层不依赖任何框架与外部资源**，只放纯业务规则；基础设施层反向实现领域层定义的接口。
+
+| 层 | 包 | 职责 |
+| --- | --- | --- |
+| 接口适配层 adapter | `edu.sdu.logistics.adapter` | Controller、外部回调适配、DTO/VO 转换、参数校验；只调用 application 层，不写业务逻辑 |
+| 应用层 application | `edu.sdu.logistics.application` | 用例编排、事务边界、幂等控制（requestId 去重）、权限校验；协调领域对象完成一次用例 |
+| 领域层 domain | `edu.sdu.logistics.domain` | 聚合根、值对象、领域服务（如工单状态机）、领域事件、仓储接口；纯业务，不依赖 Spring/数据库 |
+| 基础设施层 infrastructure | `edu.sdu.logistics.infrastructure` | 仓储实现（持久化）、数据库配置、外部网关（调用 ai/ocr 服务）、消息队列/缓存 |
+
+> 各层更详细的说明见各包下的 `package-info.java`；协作规则见 `AGENTS.md`。
+
 ## 端口与启动
 
 - 聚合 lite 入口端口：`8080`
